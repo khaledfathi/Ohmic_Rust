@@ -1,0 +1,9 @@
+[package]
+name = "ohmic"
+description = "CLI application to calculat Ohm's law values [Voltage , Current , Resistance , Power]"
+version = "1.0.0"
+edition = "2024"
+authors = ["Khaled Fathi <dev@khaledfathi.com>"]
+license ="GPL-v3"
+
+[dependencies]
