@@ -1,21 +1,18 @@
-mod cli_parser;
 mod ohmic;
 
-use cli_parser::*;
-use std::{env::args, process::exit};
+use ohmic::cli_parser;
 
-const EXIT_SUCCESS_CODE: i32 = 0;
-const EXIT_FAIL_CODE: i32 = 1;
+use std::{env::args, process::exit};
 
 fn main() {
     let args: Vec<String> = args().collect();
-    match run(&args) {
+    match cli_parser::run(&args) {
         Ok(res) => {
             res.display();
         }
         Err(e) => {
             println!("{e}");
-            exit(EXIT_FAIL_CODE);
+            exit(cli_parser::EXIT_FAIL_CODE);
         }
     }
 }

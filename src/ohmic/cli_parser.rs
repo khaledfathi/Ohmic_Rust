@@ -1,9 +1,10 @@
-use crate::ohmic::{KnownPair, OhmCalculator, OhmResult};
+use super::ohm_calc::{KnownPair, OhmCalculator, OhmResult};
+use std::process::exit;
 
-use crate::*;
-
+pub const EXIT_SUCCESS_CODE: i32 = 0;
+pub const EXIT_FAIL_CODE: i32 = 1;
 //-----
-pub fn help_text() -> String {
+fn help_text() -> String {
     format!(
         r#"Ohmic {version} -Ohm's law calculator 
 
@@ -27,7 +28,7 @@ EXMAPLE :
     )
 }
 
-pub fn version_text() -> String {
+fn version_text() -> String {
     format!(
         "{} : {} - {} - {}\n{}",
         env!("CARGO_PKG_NAME"),
@@ -38,13 +39,13 @@ pub fn version_text() -> String {
     )
 }
 
-pub fn is_valid_option(option: &str) -> bool {
+fn is_valid_option(option: &str) -> bool {
     matches!(
         option,
         "v" | "voltage" | "i" | "current" | "r" | "resistance" | "p" | "power"
     )
 }
-pub fn parse_number(value: &str) -> Result<f64, String> {
+fn parse_number(value: &str) -> Result<f64, String> {
     value
         .parse::<f64>()
         .map_err(|_| format!("Error: '{}' is not anumber", value))
