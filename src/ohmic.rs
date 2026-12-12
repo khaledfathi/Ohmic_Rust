@@ -20,6 +20,7 @@ impl FromStr for Unit {
     }
 }
 
+// --------
 pub enum KnownPair {
     CurrentAndVoltage,
     CurrentAndResistance,
@@ -57,6 +58,7 @@ impl KnownPair {
     }
 }
 
+// --------
 pub struct OhmResult {
     pub voltage: f64,
     pub current: f64,
@@ -73,6 +75,7 @@ impl OhmResult {
     }
 }
 
+// --------
 pub struct OhmCalculator {
     pub pair: KnownPair,
     pub first: f64,
@@ -114,7 +117,7 @@ impl OhmCalculator {
             current,
             resistance: {
                 if current == 0_f64 {
-                    return Err("Error : Resistance can not be zero ".to_string());
+                    return Err("Error : Current can not be zero ".to_string());
                 }
                 voltage / current
             },
