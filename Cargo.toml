@@ -1,9 +1,31 @@
 [package]
 name = "ohmic"
-description = "CLI application to calculat Ohm's law values [Voltage , Current , Resistance , Power]"
+description = "Ohmic ,Ohm's law Calcutor for [Voltage , Current , Resistance , Power]"
 version = "1.0.0"
 edition = "2024"
 authors = ["Khaled Fathi <dev@khaledfathi.com>"]
 license ="GPL-v3"
 
 [dependencies]
+clap = { version = "4.6.10", features = ["derive"] }
+
+
+[profile.release-fast]
+inherits = "release"
+opt-level = 3
+lto = "fat"
+codegen-units = 1
+panic = "abort"
+strip = true
+debug = false
+incremental = false
+
+[profile.release-small]
+inherits = "release"
+opt-level = "z"
+lto = "fat"
+codegen-units = 1
+panic = "abort"
+strip = true
+debug = false
+incremental = false

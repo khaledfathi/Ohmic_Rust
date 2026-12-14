@@ -1,64 +1,3 @@
-use std::str::FromStr;
-
-pub enum Unit {
-    Voltage,
-    Current,
-    Resistance,
-    Power,
-}
-
-impl FromStr for Unit {
-    type Err = String;
-    fn from_str(s: &str) -> Result<Self, Self::Err> {
-        match s.trim().to_lowercase().as_str() {
-            "v" | "voltage" => Ok(Self::Voltage),
-            "i" | "current" => Ok(Self::Current),
-            "r" | "resistance" => Ok(Self::Resistance),
-            "p" | "power" => Ok(Self::Power),
-            _ => Err("Error : unknown option".to_string()),
-        }
-    }
-}
-
-// --------
-pub enum KnownPair {
-    CurrentAndVoltage,
-    CurrentAndResistance,
-    CurrentAndPower,
-    VoltageAndResistance,
-    VoltageAndPower,
-    ResistanceAndPower,
-
-    VoltageAndCurrent,
-    ResistanceAndCurrent,
-    PowerAndCurrent,
-    ResistanceAndVoltage,
-    PowerAndVoltage,
-    PowerAndResistance,
-}
-
-impl KnownPair {
-    pub fn generate(first: &str, second: &str) -> Result<Self, String> {
-        use Unit::*;
-        match (first.parse::<Unit>()?, second.parse::<Unit>()?) {
-            (Current, Voltage) => Ok(Self::CurrentAndVoltage),
-            (Voltage, Current) => Ok(Self::VoltageAndCurrent),
-            (Current, Resistance) => Ok(Self::CurrentAndResistance),
-            (Resistance, Current) => Ok(Self::ResistanceAndCurrent),
-            (Current, Power) => Ok(Self::CurrentAndPower),
-            (Power, Current) => Ok(Self::PowerAndCurrent),
-            (Voltage, Resistance) => Ok(Self::VoltageAndResistance),
-            (Resistance, Voltage) => Ok(Self::ResistanceAndVoltage),
-            (Voltage, Power) => Ok(Self::VoltageAndPower),
-            (Power, Voltage) => Ok(Self::PowerAndVoltage),
-            (Resistance, Power) => Ok(Self::ResistanceAndPower),
-            (Power, Resistance) => Ok(Self::PowerAndResistance),
-            _ => Err("Error : Invalid Options".to_string()),
-        }
-    }
-}
-
-// --------
 pub struct OhmResult {
     pub voltage: f64,
     pub current: f64,
@@ -76,28 +15,30 @@ impl OhmResult {
 }
 
 // --------
+
+pub enum KnownPair{
+    IV(f64, f64), // current , voltage
+    VR(f64, f64), // voltage , resistance 
+    VP(f64, f64), // voltage , power
+    IR(f64, f64), // current , resistance
+    IP(f64, f64), // current , power 
+    RP(f64, f64), // resistance , power 
+}
+
+//---
 pub struct OhmCalculator {
-    pub pair: KnownPair,
-    pub first: f64,
-    pub second: f64,
+    pub known_pair: KnownPair,
 }
 
 impl OhmCalculator {
     pub fn calc(&self) -> Result<OhmResult, String> {
-        //i need  to swap in the flip cases here
-        let res = match self.pair {
-            KnownPair::CurrentAndVoltage => Self::by_current_voltage(self.first, self.second),
-            KnownPair::CurrentAndResistance => Self::by_current_resistance(self.first, self.second),
-            KnownPair::CurrentAndPower => Self::by_current_power(self.first, self.second),
-            KnownPair::VoltageAndResistance => Self::by_voltage_resistance(self.first, self.second),
-            KnownPair::VoltageAndPower => Self::by_voltage_power(self.first, self.second),
-            KnownPair::ResistanceAndPower => Self::by_resistance_power(self.first, self.second),
-            KnownPair::VoltageAndCurrent => Self::by_current_voltage(self.second, self.first),
-            KnownPair::ResistanceAndCurrent => Self::by_current_resistance(self.second, self.first),
-            KnownPair::PowerAndCurrent => Self::by_current_power(self.second, self.first),
-            KnownPair::ResistanceAndVoltage => Self::by_voltage_resistance(self.second, self.first),
-            KnownPair::PowerAndVoltage => Self::by_voltage_power(self.second, self.first),
-            KnownPair::PowerAndResistance => Self::by_resistance_power(self.second, self.first),
+        let res = match self.known_pair{
+            KnownPair::IV(voltage , current, ) => Self::by_current_voltage(voltage,current),
+            KnownPair::IR(voltage , current, ) => Self::by_current_resistance(voltage,current),
+            KnownPair::IP(voltage , current, ) => Self::by_current_power(voltage,current),
+            KnownPair::VR(voltage , current, ) => Self::by_voltage_resistance(voltage,current),
+            KnownPair::VP(voltage , current, ) => Self::by_voltage_power(voltage,current),
+            KnownPair::RP(voltage , current, ) => Self::by_resistance_power(voltage,current),
         }?;
         if [res.voltage, res.resistance, res.current, res.power]
             .iter()
@@ -154,7 +95,7 @@ impl OhmCalculator {
         let voltage = a;
         let resistance = b;
         if resistance == 0_f64 {
-            return Err("Fail : Resistance can not be zero".to_string());
+            return Err("Resistance can not be zero".to_string());
         }
         Ok(OhmResult {
             voltage,
